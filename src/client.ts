@@ -1068,9 +1068,10 @@ export class ComfyApi extends EventTarget {
       this.socket.client.onmessage = (event) => {
         this.resetLastActivity();
         try {
-          if (event.data instanceof ArrayBuffer || event.data instanceof Buffer) {
+		  const isBuffer = typeof Buffer !== "undefined" && event.data instanceof Buffer;
+          if (event.data instanceof ArrayBuffer || isBuffer) {
             let buffer: ArrayBuffer;
-            if (event.data instanceof Buffer) {
+            if (isBuffer) {
               buffer = new ArrayBuffer(event.data.length);
               const view = new Uint8Array(buffer);
               for (let i = 0; i < event.data.length; i++) {
