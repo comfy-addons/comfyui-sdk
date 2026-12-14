@@ -47,6 +47,22 @@ describe("delay", () => {
 });
 
 describe("seed", () => {
+  it("exports the seed helper from the SDK entry point", async () => {
+    const { outputs } = await Bun.build({
+      entrypoints: [`${import.meta.dir}/../index.ts`],
+      target: "bun",
+      format: "esm"
+    });
+    const url = URL.createObjectURL(outputs[0]);
+    try {
+      const sdk = await import(url);
+      expect(typeof sdk.seed).toBe("function");
+      expect(Number.isInteger(sdk.seed())).toBe(true);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  });
+
   it("should generate a random seed within the specified range", () => {
     const result = seed();
     expect(result).toBeGreaterThanOrEqual(10000000000);
